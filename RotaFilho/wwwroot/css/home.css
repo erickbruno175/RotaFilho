@@ -1,0 +1,218 @@
+/* RESET */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+body {
+    background: #f4f6f9;
+    overflow: hidden;
+}
+
+
+/* SIDEBAR */
+
+.sidebar {
+    width: 260px;
+    height: 100vh;
+    background: linear-gradient(180deg,#1f2937,#111827);
+    color: white;
+    position: fixed;
+    left: 0;
+    top: 0;
+    transition: 0.3s;
+    box-shadow: 2px 0 10px rgba(0,0,0,0.15);
+    z-index: 1000;
+}
+
+    .sidebar.hide {
+        margin-left: -260px;
+    }
+
+/* HEADER SIDEBAR */
+
+.sidebar-header {
+    text-align: center;
+    padding: 25px 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+    .sidebar-header h4 {
+        margin-top: 8px;
+        font-size: 18px;
+        font-weight: 600;
+        color: #e5e7eb;
+    }
+
+/* AVATAR */
+
+.avatar {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    border: 3px solid #22c55e;
+    padding: 3px;
+    background: white;
+}
+
+/* MENU */
+
+.sidebar a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 20px;
+    color: #d1d5db;
+    text-decoration: none;
+    font-size: 15px;
+    transition: 0.2s;
+}
+
+    .sidebar a:hover {
+        background: #374151;
+        color: white;
+        padding-left: 25px;
+    }
+
+    .sidebar a.active {
+        background: #22c55e;
+        color: white;
+        font-weight: 600;
+    }
+
+.sidebar {
+    display: flex;
+    flex-direction: column;
+}
+
+.menu {
+    flex: 1;
+}
+
+.logout {
+    border-top: 1px solid rgba(255,255,255,0.1);
+}
+
+    .logout a {
+        display: block;
+        padding: 15px 20px;
+        color: #f87171;
+        text-decoration: none;
+    }
+
+        .logout a:hover {
+            background: #7f1d1d;
+            color: white;
+        }
+
+.menu-item {
+    display: block;
+}
+
+.arrow {
+    float: right;
+    font-size: 12px;
+}
+
+/* submenu escondido */
+
+.submenu {
+    display: none;
+    background: #111827;
+}
+
+    .submenu a {
+        padding-left: 40px;
+        font-size: 14px;
+    }
+
+/* quando abrir */
+
+.menu-item.open .submenu {
+    display: block;
+}
+
+/* MAIN */
+
+.main {
+    margin-left: 260px;
+    transition: 0.3s;
+}
+
+    .main.full {
+        margin-left: 0;
+    }
+
+/* TOPBAR */
+
+.topbar {
+    height: 60px;
+    background: white;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 25px;
+    border-bottom: 1px solid #e5e7eb;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+}
+
+    .topbar h5 {
+        font-weight: 600;
+        color: #374151;
+    }
+
+/* MENU BUTTON */
+
+.menu-btn {
+    font-size: 24px;
+    cursor: pointer;
+    color: #374151;
+    transition: 0.2s;
+}
+
+    .menu-btn:hover {
+        color: #22c55e;
+    }
+
+/* MAPA */
+
+#map {
+    height: calc(100vh - 60px);
+    width: 100%;
+    border-radius: 10px;
+}
+
+/* RESPONSIVO */
+
+@media (max-width:900px) {
+
+    .sidebar {
+        margin-left: -260px;
+    }
+
+        .sidebar.show {
+            margin-left: 0;
+        }
+
+    .main {
+        margin-left: 0;
+    }
+}
+
+/* SCROLL SIDEBAR */
+
+.sidebar {
+    overflow-y: auto;
+}
+
+    .sidebar::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .sidebar::-webkit-scrollbar-thumb {
+        background: #374151;
+        border-radius: 3px;
+    }

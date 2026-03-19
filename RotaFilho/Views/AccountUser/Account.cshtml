@@ -1,0 +1,126 @@
+﻿@{
+    Layout = null;
+}
+@model RotaFilho.Entity.Usuario
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Cadastro - RotaFilho</title>
+    <link rel="stylesheet" href="~/css/login.css" />
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+   
+
+</head>
+
+<body>
+
+    <div class="login-container">
+
+        <!-- LADO ESQUERDO -->
+
+        <div class="login-left">
+
+            <img src="/img/logo.png" class="logo">
+
+            <p>
+                Sistema de monitoramento familiar
+            </p>
+
+        </div>
+
+        <!-- LADO DIREITO -->
+
+        <div class="login-right">
+
+            <div class="login-card">
+
+                <div class="login-title">
+                    Criar Conta
+                </div>
+
+                <form asp-controller="AccountUser" asp-action="Account" method="post">
+                    @if (ViewBag.ErrorMessage != null)
+                    {
+                        <div class="alert alert-danger">
+                            @ViewBag.ErrorMessage
+                        </div>
+                    }
+
+                    @if(ViewBag.SuccessMessage != null)
+                    {
+                        <div class="alert alert-success">
+                            @ViewBag.SuccessMessage
+                        </div>
+                    }
+
+                    <div class="mb-3">
+
+                        <label>Nome</label>
+
+                        <input asp-for="Nome" class="form-control" placeholder="Digite seu nome" >
+                        <span asp-validation-for="Nome" style="color:red"></span>
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label>Email</label>
+
+                        <input asp-for="Email" type="email" class="form-control" placeholder="Digite seu email" >
+                        <span asp-validation-for="Email" style="color:red"></span>
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label>Senha</label>
+
+                        <input asp-for="Senha" type="password" class="form-control" placeholder="Crie uma senha" >
+                        <span asp-validation-for="Senha" style="color:red"></span>
+
+                    </div>
+
+                  
+
+                    <div class="d-grid">
+
+                        <button class="btn btn-login text-white">
+                            Criar Conta
+                        </button>
+
+                    </div>
+
+                </form>
+
+                <div class="login-links">
+
+                    <span>Já possui conta?</span>
+
+                   
+
+                    <a asp-controller="Login" asp-action="Autenticar">
+                        Entrar
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+
+</html>

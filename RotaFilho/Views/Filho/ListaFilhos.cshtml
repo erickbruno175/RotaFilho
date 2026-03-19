@@ -1,0 +1,90 @@
+﻿@model List<RotaFilho.Entity.Filho>
+
+@{
+    ViewData["Title"] = "Meus Filhos";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3>👨‍👩‍👧 Meus Filhos</h3>
+
+        <a href="/filho/new-filho" class="btn btn-success"> ➕ Cadastrar Filho</a>
+
+    </div>
+
+    <div id="loading" class="text-center">
+        <div class="spinner-border text-primary"></div>
+        <p>Carregando...</p>
+    </div>
+    <div id="conteudo" style="display:none;">
+        <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+            <table class="table table-hover table-bordered shadow">
+                <thead class="table-primary">
+                    <tr>
+                        <th>Foto</th>
+                        <th>Nome</th>
+                        <th>Data Nascimento</th>
+                        <th>Email</th>
+                        <th>Código</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var filho in Model)
+                    {
+                        <tr>
+                            <td class="text-center">
+                                @if (string.IsNullOrEmpty(filho.Foto))
+                                {
+                                    <img src="~/img/avatar.png"
+                                         style="width:50px; height:50px; border-radius:50%;" />
+                                }
+                                else
+                                {
+                                    <img src="@filho.Foto"
+                                         style="width:50px; height:50px; border-radius:50%;" />
+                                }
+                            </td>
+                            <td>@filho.Nome</td>
+                            <td>@filho.DataNascimento?.ToString("dd/MM/yyyy")</td>
+                            <td>@filho.Email</td>
+                            <td>
+                                <span class="badge bg-primary">
+                                    @filho.CodigoAtivacao
+                                </span>
+                            </td>
+                            <td>
+                                <a asp-controller="Filho" asp-action="EditFilho"
+                                   asp-route-id="@filho.Id"
+                                   class="btn btn-sm btn-warning me-1">
+                                    ✏️ Editar
+                                </a>
+
+                                <form asp-controller="Filho" asp-action="DeleteFilho"
+                                      asp-route-id="@filho.Id" method="post"
+                                      style="display:inline-block;"
+                                      onsubmit="return confirm('Tem certeza que deseja deletar este filho?');">
+                                    <button type="submit" class="btn btn-sm btn-danger">
+                                        🗑️ Deletar
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    window.addEventListener("load", function () {
+        setTimeout(() => {
+            document.getElementById("loading").style.display = "none";
+            document.getElementById("conteudo").style.display = "block";
+        }, 800); // simula carregamento
+    });
+</script>

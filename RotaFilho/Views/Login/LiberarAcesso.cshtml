@@ -1,0 +1,151 @@
+﻿@{
+    Layout = null;
+}
+
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+@model RotaFilho.DTO.LoginDTO
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Login - RotaFilho</title>
+    <link rel="stylesheet" href="~/css/login.css" />
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+   
+
+</head>
+
+<body>
+
+    <div class="login-container">
+
+        <!-- LADO ESQUERDO -->
+
+        <div class="login-left">
+
+            <img src="/img/logo.png" class="logo">
+
+            <p>
+                Sistema de monitoramento familiar
+            </p>
+
+        </div>
+
+        <!-- LADO DIREITO -->
+
+        <div class="login-right">
+
+            <div class="login-card">
+
+                <div class="login-title">
+                    Entrar
+                </div>
+
+                <form asp-controller="Login" asp-action="LiberarAcesso" method="post">
+                    @if (ViewBag.ErrorMessage != null)
+                    {
+                        <div class="alert alert-danger">
+                            @ViewBag.ErrorMessage
+                        </div>
+                    }
+                    <div class="mb-3">
+
+                        <label>Email</label>
+
+                        <input name="Email" type="email" class="form-control" placeholder="Digite seu email">
+                        <span asp-validation-for="Email" style="color:red"></span>
+
+                    </div>
+
+                    <div class="mb-3">
+
+                        <label>Senha</label>
+
+                        <input name="Senha" type="password" class="form-control" placeholder="Digite sua senha">
+                        <span asp-validation-for="Senha" style="color:red"></span>
+                    </div>
+
+                    <div class="d-grid">
+
+                        <button class="btn btn-login text-white">
+                            Entrar
+                        </button>
+
+                    </div>
+
+                </form>
+
+                <div class="login-links">
+
+                    <a href="#" data-bs-toggle="modal" data-bs-target="#modalRecuperarSenha">
+                        Esqueceu sua senha?
+                    </a>
+
+                    <br><br>
+
+                    <span>Não tem conta?</span>
+                    <a href="/user/new-user">Registrar-se</a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- MODAL RECUPERAÇÃO -->
+
+    <div class="modal fade" id="modalRecuperarSenha">
+
+        <div class="modal-dialog modal-dialog-centered">
+
+            <div class="modal-content">
+
+                <div class="modal-header">
+
+                    <h5 class="modal-title">
+                        Recuperar senha
+                    </h5>
+
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+
+                </div>
+
+                <div class="modal-body">
+
+                    <form asp-controller="Usuario" asp-action="EnviarRecuperacao" method="post">
+
+                        <div class="mb-3">
+
+                            <label>Email</label>
+
+                            <input name="email" type="email" class="form-control" placeholder="Digite seu email">
+
+                        </div>
+
+                        <button class="btn btn-success w-100">
+                            Enviar recuperação
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+
+</html>
