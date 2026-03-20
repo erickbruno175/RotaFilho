@@ -2,9 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using RotaFilho.Entity;
 using RotaFilho.Services;
-using System.Buffers.Text;
 using System.Security.Claims;
-using System.Threading.Tasks;
 
 namespace RotaFilho.Controllers
 {
@@ -21,61 +19,119 @@ namespace RotaFilho.Controllers
             _emailService = emailService;
         }
 
-        // GET: /filho/new-filho
+        // =========================
+        // CREATE (GET)
+        // =========================
         [HttpGet("new-filho")]
-        public IActionResult CreateFilho()
+        public IActionResult Create()
         {
-            return View(new Filho()); // inicializa o model vazio
+            return View("CreateFilho", new Filho());
         }
 
-        // POST: /filho/create-filho
-        [HttpPost("create-filho")]
-        public async Task<IActionResult> CreateFilho(Filho filho)
+        // =========================
+        // EDIT (GET)
+        // =========================
+        [HttpGet("edit-filho/{id}")]
+        public async Task<IActionResult> Edit(int id)
         {
+            var filho = await _filhoService.GetFilhoById(id);
+            if (filho == null)
+                return NotFound();
+
+            return View("CreateFilho", filho); // reutiliza a mesma view
+        }
+
+        // =========================
+        // SAVE (CREATE + UPDATE)
+        // =========================
+        [HttpPost("save-filho")]
+        public async Task<IActionResult> Save(Filho filho)
+        {
+            var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            if (!ModelState.IsValid)
+                return View("CreateFilho", filho);
 
             try
             {
-                var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-                if (string.IsNullOrEmpty(userId))
-                    return Unauthorized();
-
                 filho.ResponsavelId = int.Parse(userId);
-                if (filho.FotoUpload != null && filho.FotoUpload.Length > 0)
+
+                // 📸 Trata imagem (reutilizável)
+                filho.Foto = await ProcessarFoto(filho);
+
+                if (filho.Id == 0)
                 {
-                    using var memoryStream = new MemoryStream();
-                    await filho.FotoUpload.CopyToAsync(memoryStream);
-                    string  fotoBase64 = Convert.ToBase64String(memoryStream.ToArray());
+                    var novo = await _filhoService.CreateFilho(filho);
 
-                    filho.Foto = $"data:{filho.FotoUpload.ContentType};base64,{fotoBase64}";
+                    _ = Task.Run(() =>
+                        _emailService.EnviarCodigoAsync(novo.Email, novo.CodigoAtivacao));
 
-
+                    ViewBag.SuccessMessage = "🎉 Cadastro realizado com sucesso! O código de ativação foi enviado para o e-mail informado. Verifique sua caixa de entrada ou pasta de spam."; return View("CreateFilho", novo);
                 }
-                // Cria filho de forma assíncrona
-                var newFilho = await _filhoService.CreateFilho(filho);
+                else
+                {
+                    var existente = await _filhoService.GetFilhoById(filho.Id);
+                    bool emailAlterado = existente.Email != filho.Email;
 
-                // Enviar e-mail de ativação
-                _ = Task.Run(() => _emailService.EnviarCodigoAsync(newFilho.Email, newFilho.CodigoAtivacao));
+                    // mantém foto antiga se não enviar nova
+                    if (filho.Foto == null)
+                        filho.Foto = existente.Foto;
 
-                ViewBag.SuccessMessage = "🎉 Cadastro realizado com sucesso! Código de ativação enviado por e-mail. Verifique sua caixa de spam.";
-                return View(new Filho()); // retorna formulário limpo
+
+
+
+                    var atualizado = await _filhoService.UpdateFilho(filho);
+
+                    if (emailAlterado)
+                    {
+                        _ = Task.Run(async () => await _emailService.EnviarCodigoAsync(atualizado.Email, atualizado.CodigoAtivacao));
+                    }
+
+                    ViewBag.SuccessMessage = "✅ Filho atualizado com sucesso! 📩 O e-mail foi alterado e um novo código de ativação foi enviado. Verifique a caixa de entrada ou spam.";
+                    return View("CreateFilho", atualizado);
+                }
             }
             catch (Exception ex)
             {
-                ViewBag.ErrorMessage = "Ocorreu um erro ao criar o filho. Por favor, tente novamente: " + ex.Message;
-                return View(filho); // mantém os dados preenchidos
+                ViewBag.ErrorMessage = "Erro: " + ex.Message;
+                return View("CreateFilho", filho);
             }
         }
 
-        // GET: /filho/lista-filhos
+        // =========================
+        // LISTA
+        // =========================
         [HttpGet("lista-filhos")]
-        public async Task<IActionResult> ListaFilhos()
+        public async Task<IActionResult> Lista()
         {
             var userId = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
             if (string.IsNullOrEmpty(userId))
                 return Unauthorized();
 
             var filhos = await _filhoService.GetFilhosByResponsavelId(int.Parse(userId));
-            return View(filhos);
+            return View("ListaFilhos", filhos);
+        }
+
+        // =========================
+        // DELETE
+        // =========================
+        [HttpPost("delete-filho/{id}")]
+
+
+        // =========================
+        // MÉTODO AUXILIAR (FOTO)
+        // =========================
+        private async Task<string?> ProcessarFoto(Filho filho)
+        {
+            if (filho.FotoUpload == null || filho.FotoUpload.Length == 0)
+                return null;
+
+            using var memoryStream = new MemoryStream();
+            await filho.FotoUpload.CopyToAsync(memoryStream);
+
+            var base64 = Convert.ToBase64String(memoryStream.ToArray());
+            return $"data:{filho.FotoUpload.ContentType};base64,{base64}";
         }
     }
 }

@@ -40,19 +40,20 @@ namespace RotaFilho.Services
             return await _dbContextRotaFilho.Usuarios.FindAsync(id);
         }
 
-        public async Task UpdateUser(Usuario usuario)
+        public async Task<Usuario> UpdateUser(Usuario usuario)
         {
 
             _dbContextRotaFilho.Usuarios.Update(usuario);
             await _dbContextRotaFilho.SaveChangesAsync();
+            return usuario;
 
 
         }
 
 
-        public Usuario Autentication(LoginDTO loginDTO)
+        public async Task<Usuario> Autentication(LoginDTO loginDTO)
         {
-            var usuario = _dbContextRotaFilho.Usuarios.FirstOrDefault(u => u.Email == loginDTO.Email);
+            var usuario = await _dbContextRotaFilho.Usuarios.FirstOrDefaultAsync(u => u.Email == loginDTO.Email && u.Senha == loginDTO.Senha );
 
             if (usuario == null)
             {

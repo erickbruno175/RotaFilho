@@ -24,17 +24,5 @@
     window.toggleSubmenu = toggleSubmenu;
 
 
-    var map = L.map('map').setView([-6.401, -39.300], 13);
-
-    L.tileLayer(
-        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-        {
-            attribution: 'Tiles © Esri',
-            maxZoom: 30
-        }).addTo(map);
-
-    var marker = L.marker([-6.401, -39.300]).addTo(map);
-
-    marker.bindPopup("Localização atual").openPopup();
 
 });

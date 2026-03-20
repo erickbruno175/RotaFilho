@@ -19,7 +19,7 @@ namespace RotaFilho.Services
         public async Task<Filho> CreateFilho(Entity.Filho filho)
         {
 
-            filho.CodigoAtivacao = GerarCodigoAtivacao.GerarCodigo();
+            filho.CodigoAtivacao = UtilGenerate.GerarCodigo();
 
             _context.Filhos.Add(filho);
             await _context.SaveChangesAsync();
@@ -28,25 +28,34 @@ namespace RotaFilho.Services
             return filho;
         }
 
-
-        public async Task<Filho> UpdateFilho(Filho filho)
+        public async Task<Filho> UpdateFilho(Filho filho )
         {
             var existingFilho = await _context.Filhos.FindAsync(filho.Id);
             if (existingFilho == null)
             {
                 throw new Exception("Filho não encontrado");
             }
+
+            existingFilho.CodigoAtivacao =  UtilGenerate.GerarCodigo();
+
             existingFilho.Nome = filho.Nome;
             existingFilho.DataNascimento = filho.DataNascimento;
             existingFilho.Email = filho.Email;
             existingFilho.Foto = filho.Foto;
-            _context.Filhos.Update(existingFilho);
+
             await _context.SaveChangesAsync();
             return existingFilho;
-
-
         }
 
+        public async Task<Filho> GetFilhoById(int id)
+        {
+            var filho = await _context.Filhos.FindAsync(id);
+            if (filho == null)
+            {
+                throw new Exception("Filho não encontrado");
+            }
+            return filho;
+        }
 
         public async Task<List<Filho>> GetFilhosByResponsavelId(int responsavelId)
         {

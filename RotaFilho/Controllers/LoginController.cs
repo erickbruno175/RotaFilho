@@ -3,6 +3,9 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RotaFilho.DTO;
+using RotaFilho.Entity;
+using RotaFilho.Services;
+using RotaFilho.Util;
 using System.Security.Claims;
 
 namespace RotaFilho.Controllers
@@ -12,13 +15,16 @@ namespace RotaFilho.Controllers
     {
 
         private readonly Services.UserService _userService;
+        private readonly EmailService _emailService;
 
-        public LoginController(Services.UserService userService)
+        public LoginController(Services.UserService userService, EmailService emailServices)
         {
             this._userService = userService;
+            this._emailService = emailServices;
         }
 
         [HttpGet("")]
+        [AllowAnonymous]
         public IActionResult LiberarAcesso()
         {
             return View();
@@ -27,6 +33,7 @@ namespace RotaFilho.Controllers
 
 
         [HttpPost("autenticar")]
+        [AllowAnonymous]
         public async Task<IActionResult> LiberarAcesso(LoginDTO loginDTO)
         {
             if (!ModelState.IsValid)
@@ -37,7 +44,7 @@ namespace RotaFilho.Controllers
 
             try
             {
-                var usuario = _userService.Autentication(loginDTO);
+                var usuario = await _userService.Autentication(loginDTO);
                 if (usuario == null)
                 {
                     ViewBag.ErrorMessage = "Email ou senha inválidos.";
@@ -72,6 +79,46 @@ namespace RotaFilho.Controllers
         {
             await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme); // Realiza o logout do usuário
             return Redirect("/acesso"); // Redireciona para a página de login após o logout
+        }
+
+        [HttpPost("recuperar-senha")]
+        [AllowAnonymous]
+
+        public async Task<JsonResult> RecuperarSenha([FromBody] EmailRequestDTO emailRequestDTO)
+        {
+
+            try
+            {
+                var emailExiste = await _userService.GetUserByEmail(emailRequestDTO.Email);
+
+                if (emailExiste == null)
+                {
+                    return Json(new { sucesso = false, mensagem = "E-mail  não encontrado." });
+
+                }
+                string senhaTemporaria = UtilGenerate.GeraraSenhaTemporaria();
+                emailExiste.Senha = senhaTemporaria;
+                var senhaAtualizadaUser =await _userService.UpdateUser(emailExiste);
+
+                _ = Task.Run(() => _emailService.EnviarSenhaTemporariaAsync(emailExiste.Email, senhaAtualizadaUser.Senha));
+
+                return Json(new
+                {
+
+                    sucesso = true,
+                    mensagem = "Sua senha foi definida com sucesso! Verifique seu e-mail 📧."
+                });
+            }
+            catch (Exception ex)
+            {
+
+                return Json(new
+                {
+
+                    sucesso = false,
+                    mensagem = "Erro" + ex.Message
+                });
+            }
         }
     }
 }

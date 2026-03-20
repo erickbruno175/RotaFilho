@@ -1,5 +1,5 @@
 ﻿@model List<RotaFilho.Entity.Filho>
-
+@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
 @{
     ViewData["Title"] = "Meus Filhos";
     Layout = "~/Views/Shared/_Layout.cshtml";
@@ -56,7 +56,7 @@
                                 </span>
                             </td>
                             <td>
-                                <a asp-controller="Filho" asp-action="EditFilho"
+                                <a asp-controller="Filho" asp-action="Edit"
                                    asp-route-id="@filho.Id"
                                    class="btn btn-sm btn-warning me-1">
                                     ✏️ Editar
