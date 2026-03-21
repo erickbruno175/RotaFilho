@@ -1,5 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
 using RotaFilho.Entity;
 using RotaFilho.Services;
 using System.Security.Claims;
@@ -91,11 +93,19 @@ namespace RotaFilho.Controllers
                     return View("CreateFilho", atualizado);
                 }
             }
+            catch (DbUpdateException err)
+            {
+                ViewBag.ErrorMessage = "Email ⚠️ Este email já está cadastrado." + err.Message;
+                return View("CreateFilho", filho);
+
+            }
             catch (Exception ex)
             {
                 ViewBag.ErrorMessage = "Erro: " + ex.Message;
                 return View("CreateFilho", filho);
             }
+
+
         }
 
         // =========================
@@ -117,7 +127,36 @@ namespace RotaFilho.Controllers
         // DELETE
         // =========================
         [HttpPost("delete-filho/{id}")]
+        public async Task<IActionResult> Deletar(int id)
+        {
+            try
+            {
+                bool deletou = await _filhoService.DeleteFilhoById(id);
 
+                if (!deletou)
+                {
+                    return NotFound(new
+                    {
+                        sucesso = false,
+                        mensagem = "Filho não encontrado"
+                    });
+                }
+
+                return Ok(new
+                {
+                    sucesso = true,
+                    mensagem = "Filho deletado com sucesso"
+                });
+            }
+            catch (Exception ex)
+            {
+                return Ok(new
+                {
+                    sucesso = false,
+                    mensagem = "Falha e deletar esse registro"
+                });
+            }
+        }
 
         // =========================
         // MÉTODO AUXILIAR (FOTO)

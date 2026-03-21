@@ -1,9 +1,10 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using RotaFilho.Entity;
 using System;
 
 namespace RotaFilho.Data.DbContext
 {
-    public class DbContextRotaFilho: Microsoft.EntityFrameworkCore.DbContext
+    public class DbContextRotaFilho : Microsoft.EntityFrameworkCore.DbContext
     {
 
 
@@ -25,7 +26,13 @@ namespace RotaFilho.Data.DbContext
         {
             base.OnModelCreating(modelBuilder);
             // Configurações adicionais do modelo podem ser feitas aqui
+            modelBuilder.Entity<Filho>()
+            .HasIndex(u => u.Email)
+            .IsUnique();
         }
+
+
+
 
     }
 }

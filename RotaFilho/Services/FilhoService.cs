@@ -64,5 +64,21 @@ namespace RotaFilho.Services
                       .ToListAsync();
 
         }
+
+        public async Task<bool> DeleteFilhoById(int id)
+        {
+            var filhoParaDelete = await this.GetFilhoById(id);
+
+            if (filhoParaDelete == null)
+            {
+                throw new Exception("Filho Não Encontrado");
+            }
+
+            _context.Filhos.Remove(filhoParaDelete); 
+
+            await _context.SaveChangesAsync(); 
+
+            return true;
+        }
     }
 }

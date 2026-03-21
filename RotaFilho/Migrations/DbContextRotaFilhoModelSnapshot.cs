@@ -71,7 +71,7 @@ namespace RotaFilho.Migrations
 
                     b.Property<string>("Email")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasColumnType("nvarchar(450)");
 
                     b.Property<string>("Foto")
                         .HasColumnType("nvarchar(max)");
@@ -84,6 +84,9 @@ namespace RotaFilho.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Email")
+                        .IsUnique();
 
                     b.HasIndex("ResponsavelId");
 

@@ -62,11 +62,10 @@
                                     ✏️ Editar
                                 </a>
 
-                                <form asp-controller="Filho" asp-action="DeleteFilho"
-                                      asp-route-id="@filho.Id" method="post"
-                                      style="display:inline-block;"
-                                      onsubmit="return confirm('Tem certeza que deseja deletar este filho?');">
-                                    <button type="submit" class="btn btn-sm btn-danger">
+                                <form style="display:inline-block;">
+                                    <button type="button"
+                                            class="btn btn-sm btn-danger btn-deletar"
+                                            data-id="@filho.Id">
                                         🗑️ Deletar
                                     </button>
                                 </form>
