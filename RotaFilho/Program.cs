@@ -1,8 +1,9 @@
-using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.EntityFrameworkCore;
 using RotaFilho.Data.DbContext;
-using RotaFilho.Services;
 using RotaFilho.Entity;
+using RotaFilho.Middleware;
+using RotaFilho.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -41,6 +42,8 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseRouting();
+app.UseMiddleware<ExceptionMiddleware>();
+
 
 // ?? ordem correta
 app.UseAuthentication();

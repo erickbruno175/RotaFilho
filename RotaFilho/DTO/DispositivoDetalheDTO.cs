@@ -1,7 +1,8 @@
-﻿namespace RotaFilho.ApiResponse
+﻿namespace RotaFilho.DTO
 {
-    public class DispositivoDetalheResponse
+    public class DispositivoDetalheDTO
     {
+
         public int IdDispositivo { get; set; }
         public string NomeDispositivo { get; set; }
         public string Modelo { get; set; }
