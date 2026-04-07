@@ -83,7 +83,6 @@ namespace RotaFilho.Controllers
 
         [HttpPost("recuperar-senha")]
         [AllowAnonymous]
-
         public async Task<JsonResult> RecuperarSenha([FromBody] EmailRequestDTO emailRequestDTO)
         {
 
@@ -96,7 +95,7 @@ namespace RotaFilho.Controllers
                     return Json(new { sucesso = false, mensagem = "E-mail  não encontrado." });
 
                 }
-                string senhaTemporaria = UtilGenerate.GeraraSenhaTemporaria();
+                string senhaTemporaria = UtilGenerate.GeraraSenhaTemporaria(); // senha gerada de forma randomica
                 emailExiste.Senha = senhaTemporaria;
                 var senhaAtualizadaUser =await _userService.UpdateUser(emailExiste);
 

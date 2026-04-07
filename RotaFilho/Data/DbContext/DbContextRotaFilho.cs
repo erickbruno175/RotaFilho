@@ -19,6 +19,8 @@ namespace RotaFilho.Data.DbContext
 
         public DbSet<Entity.Usuario> Usuarios { get; set; }
 
+        public DbSet<Entity.StatusDispositivo> StatusDispositivos { get; set; }
+
 
 
 

@@ -1,4 +1,6 @@
-﻿namespace RotaFilho.Entity
+﻿using System.ComponentModel.DataAnnotations.Schema;
+
+namespace RotaFilho.Entity
 {
     public class Dispositivo
     {
@@ -6,13 +8,15 @@
 
         public string NomeDispositivo { get; set; }
 
+        public string Modelo { get; set; }
 
-        public string CodigoAtivacao { get; set; }
+        public bool Ativo { get; set; } = true;
 
-        public bool Ativo { get; set; }
+        public DateTime DataCadastro { get; set; } = DateTime.Now;
 
-        public DateTime DataCadastro { get; set; }
 
+
+        [ForeignKey("FilhoId")]
         public int FilhoId { get; set; }
 
         public Filho Filho { get; set; }

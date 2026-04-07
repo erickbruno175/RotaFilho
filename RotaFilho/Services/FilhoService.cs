@@ -1,4 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using RotaFilho.ApiRequest;
+using RotaFilho.ApiResponse;
 using RotaFilho.Data.DbContext;
 using RotaFilho.Entity;
 using RotaFilho.Util;
@@ -28,7 +30,7 @@ namespace RotaFilho.Services
             return filho;
         }
 
-        public async Task<Filho> UpdateFilho(Filho filho )
+        public async Task<Filho> UpdateFilho(Filho filho)
         {
             var existingFilho = await _context.Filhos.FindAsync(filho.Id);
             if (existingFilho == null)
@@ -36,7 +38,7 @@ namespace RotaFilho.Services
                 throw new Exception("Filho não encontrado");
             }
 
-            existingFilho.CodigoAtivacao =  UtilGenerate.GerarCodigo();
+            existingFilho.CodigoAtivacao = UtilGenerate.GerarCodigo();
 
             existingFilho.Nome = filho.Nome;
             existingFilho.DataNascimento = filho.DataNascimento;
@@ -74,11 +76,77 @@ namespace RotaFilho.Services
                 throw new Exception("Filho Não Encontrado");
             }
 
-            _context.Filhos.Remove(filhoParaDelete); 
+            _context.Filhos.Remove(filhoParaDelete);
 
-            await _context.SaveChangesAsync(); 
+            await _context.SaveChangesAsync();
 
             return true;
+        }
+
+
+
+        public async Task<Filho?> GetByActivationCode(string activationCode)
+        {
+            return await _context.Filhos
+                .FirstOrDefaultAsync(c => c.CodigoAtivacao == activationCode);
+        }
+
+
+
+        public async Task<DispositivoResponse> ActivateDevice(DispositivoRequest request)
+        {
+            var filhoDb = await _context.Filhos
+                .FirstOrDefaultAsync(f => f.Id == request.FilhoId);
+
+            if (filhoDb == null)
+                throw new Exception("Filho não encontrado");
+
+            var dispositivo = await _context.Dispositivos
+                .FirstOrDefaultAsync(d => d.FilhoId == request.FilhoId);
+
+            if (dispositivo == null)
+            {
+                dispositivo = new Dispositivo
+                {
+                    NomeDispositivo = request.NomeDispositivo,
+                    Modelo = request.Modelo,
+                    FilhoId = request.FilhoId
+                };
+
+                _context.Dispositivos.Add(dispositivo);
+            }
+            else
+            {
+                dispositivo.NomeDispositivo = request.NomeDispositivo;
+                dispositivo.Modelo = request.Modelo;
+            }
+
+            await _context.SaveChangesAsync();
+
+            return new DispositivoResponse
+            {
+                IdDispositivo = dispositivo.Id,
+                Messagem = "Dispositivo ativado com sucesso",
+            };
+        }
+
+        public async Task<DispositivoDetalheResponse> FindDevice(int idDevice)
+        {
+            var dispositivo = await _context.Dispositivos
+                .Include(d => d.Filho)
+                .FirstOrDefaultAsync(d => d.Id == idDevice);
+            if (dispositivo == null)
+                throw new Exception("Dispositivo não encontrado");
+            return new DispositivoDetalheResponse
+            {
+                IdDispositivo = dispositivo.Id,
+                NomeDispositivo = dispositivo.NomeDispositivo,
+                Modelo = dispositivo.Modelo,
+                Ativo = dispositivo.Ativo,
+                DataCadastro = dispositivo.DataCadastro,
+                NomeFilho = dispositivo.Filho.Nome
+            };
+
         }
     }
 }

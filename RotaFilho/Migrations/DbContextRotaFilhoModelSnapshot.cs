@@ -17,7 +17,7 @@ namespace RotaFilho.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "9.0.14")
+                .HasAnnotation("ProductVersion", "9.0.12")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -33,15 +33,15 @@ namespace RotaFilho.Migrations
                     b.Property<bool>("Ativo")
                         .HasColumnType("bit");
 
-                    b.Property<string>("CodigoAtivacao")
-                        .IsRequired()
-                        .HasColumnType("nvarchar(max)");
-
                     b.Property<DateTime>("DataCadastro")
                         .HasColumnType("datetime2");
 
                     b.Property<int>("FilhoId")
                         .HasColumnType("int");
+
+                    b.Property<string>("Modelo")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("NomeDispositivo")
                         .IsRequired()
@@ -147,6 +147,36 @@ namespace RotaFilho.Migrations
                     b.ToTable("LocalizacaoAtual");
                 });
 
+            modelBuilder.Entity("RotaFilho.Entity.StatusDispositivo", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Carregando")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("DispositivoId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("NivelBateria")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("Online")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("UltimaAtualizacao")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DispositivoId");
+
+                    b.ToTable("StatusDispositivos");
+                });
+
             modelBuilder.Entity("RotaFilho.Entity.Usuario", b =>
                 {
                     b.Property<int>("Id")
@@ -209,6 +239,17 @@ namespace RotaFilho.Migrations
                 });
 
             modelBuilder.Entity("RotaFilho.Entity.LocalizacaoAtual", b =>
+                {
+                    b.HasOne("RotaFilho.Entity.Dispositivo", "Dispositivo")
+                        .WithMany()
+                        .HasForeignKey("DispositivoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Dispositivo");
+                });
+
+            modelBuilder.Entity("RotaFilho.Entity.StatusDispositivo", b =>
                 {
                     b.HasOne("RotaFilho.Entity.Dispositivo", "Dispositivo")
                         .WithMany()
