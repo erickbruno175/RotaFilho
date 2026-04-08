@@ -2,6 +2,6 @@
 {
     public class FilhoIdDTO
     {
-        public int Id { get; set; }
+        public int IdFilho { get; set; }
     }
 }

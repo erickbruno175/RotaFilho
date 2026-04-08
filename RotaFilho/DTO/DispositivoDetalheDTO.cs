@@ -3,7 +3,6 @@
     public class DispositivoDetalheDTO
     {
 
-        public int IdDispositivo { get; set; }
         public string NomeDispositivo { get; set; }
         public string Modelo { get; set; }
         public bool Ativo { get; set; }

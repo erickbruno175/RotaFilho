@@ -4,7 +4,7 @@
     {
         public int StatusCode { get; set; }
 
-        public AppException(string message, int statusCode = 400) : base(message)
+        public AppException(string message, int statusCode ) : base(message)
         {
             StatusCode = statusCode;
         }

@@ -29,6 +29,12 @@ namespace RotaFilho.Middleware
             {
                 await HandleGenericException(context, ex);
             }
+            finally
+            {
+                await _next(context); // garante que a requisição continue mesmo após tratar a exceção, para evitar bloqueios
+
+
+            }
         }
 
         private static async Task HandleAppException(HttpContext context, AppException ex)

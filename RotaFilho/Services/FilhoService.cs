@@ -94,13 +94,13 @@ namespace RotaFilho.Services
                 throw new  NotFoundException("Código de ativação não encontrado");
             return new FilhoIdDTO
             {
-                Id = filho.Id
+                IdFilho = filho.Id
             };
         }
 
 
 
-        public async Task<DispositivoDetalheDTO> ActivateDevice(DispositivoRequest request)
+        public async Task<DispositivoIdDTO> ActivateDevice(DispositivoRequest request)
         {
             var filhoDb = await _context.Filhos
                 .FirstOrDefaultAsync(f => f.Id == request.FilhoId);
@@ -130,13 +130,13 @@ namespace RotaFilho.Services
 
             await _context.SaveChangesAsync();
 
-            return new DispositivoDetalheDTO
+            return new DispositivoIdDTO
             {
                 IdDispositivo = dispositivo.Id,
             };
         }
 
-        public async Task<DispositivoIdDTO> FindDevice(int idDevice)
+        public async Task<DispositivoDetalheDTO> FindDevice(int idDevice)
         {
             var dispositivo = await _context.Dispositivos
                 .Include(d => d.Filho)
@@ -145,10 +145,15 @@ namespace RotaFilho.Services
                 if (dispositivo == null)
                     throw new NotFoundException("Dispositivo não encontrado");
 
-            return new DispositivoIdDTO
+            return new DispositivoDetalheDTO
             {
-                Id = dispositivo.Id,
-               
+                
+                NomeDispositivo = dispositivo.NomeDispositivo,
+                Modelo = dispositivo.Modelo,
+                Ativo = dispositivo.Ativo,
+                DataCadastro = dispositivo.DataCadastro,
+                NomeFilho = dispositivo.Filho.Nome
+
             };
 
         }

@@ -16,8 +16,10 @@ public class DeviceController : ControllerBase
     }
 
     [HttpGet("by-activation-code/{code}")]
-    [ProducesResponseType(typeof(ApiResponse<FilhoIdDTO>), 200)]
-    [ProducesResponseType(404)]
+    [ProducesResponseType(typeof(ApiResponse<FilhoIdDTO>), 200)] // Ok para código encontrado
+    [ProducesResponseType(typeof(ApiResponse<FilhoIdDTO>), 404)] // Not Found para código não encontrado
+    [ProducesResponseType(typeof(ApiResponse<FilhoIdDTO>), 400)] // Bad Request para código inválido
+
     public async Task<IActionResult> GetByCode(string code)
     {
         var result = await _service.GetByActivationCode(code);
@@ -31,13 +33,13 @@ public class DeviceController : ControllerBase
     }
 
     [HttpPost("activate-device")]
-    [ProducesResponseType(200)]
-    [ProducesResponseType(400)]
+    [ProducesResponseType(typeof(ApiResponse<DispositivoIdDTO>), 200)]
+    [ProducesResponseType(typeof(ApiResponse<DispositivoIdDTO>), 404)]
     public async Task<IActionResult> ActivateDevice([FromBody] DispositivoRequest dto)
     {
         var result = await _service.ActivateDevice(dto);
 
-        return Ok(new ApiResponse<DispositivoDetalheDTO>
+        return Ok(new ApiResponse<DispositivoIdDTO>
         {
             Success = true,
             Message = "Dispositivo ativado",
@@ -45,14 +47,14 @@ public class DeviceController : ControllerBase
         });
     }
 
-    [HttpGet("device/{id}")]
-    [ProducesResponseType(200)]
-    [ProducesResponseType(404)]
-    public async Task<IActionResult> GetDevice(int id)
+    [HttpGet("device/{idDevice}")]
+    [ProducesResponseType(typeof(ApiResponse<DispositivoDetalheDTO>), 200)]
+    [ProducesResponseType(typeof(ApiResponse<DispositivoDetalheDTO>), 404)]
+    public async Task<IActionResult> GetDevice(int idDevice)
     {
-        var result = await _service.FindDevice(id);
+        var result = await _service.FindDevice(idDevice);
 
-        return Ok(new ApiResponse<DispositivoIdDTO>
+        return Ok(new ApiResponse<DispositivoDetalheDTO>
         {
             Success = true,
             Message = "Dispositivo encontrado",
